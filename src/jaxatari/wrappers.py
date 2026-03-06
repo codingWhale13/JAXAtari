@@ -103,7 +103,7 @@ class AtariWrapper(JaxatariWrapper):
 
         # --- 2) RESOLVE CORRECT 'FIRE' ACTION INDEX ---
         # The wrapped env expects an *index* into ACTION_SET (agent action), not the ALE action constant.
-        self.fire_action_index: int = int(Action.FIRE)  # fallback if env doesn't expose ACTION_SET
+        self.fire_action_index: chex.Array = jnp.array(Action.FIRE, dtype=jnp.int32)  # fallback if env doesn't expose ACTION_SET
         self.first_fire = first_fire
 
         if hasattr(self._env, "ACTION_SET"):
@@ -111,7 +111,7 @@ class AtariWrapper(JaxatariWrapper):
             action_set_np = np.array(self._env.ACTION_SET)
             fire_indices = np.where(action_set_np == int(Action.FIRE))[0]
             if len(fire_indices) > 0:
-                self.fire_action_index = int(fire_indices[0])
+                self.fire_action_index = jnp.array(fire_indices[0], dtype=jnp.int32)
             else:
                 # Game has no FIRE action (e.g. Freeway).
                 # Disable first_fire to prevent sending a random command by mistake.
